@@ -44,12 +44,17 @@ jobs:
           java-version: 17
 
       - name: Restore signing key
-        run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > android/app/ademfitt-release.jks
+        env:
+          KEY_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          printf '%s' "$KEY_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > android/app/ademfitt-release.jks
+          ls -la android/app/ademfitt-release.jks
 
       - name: Build release APK
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RAW_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          export KEYSTORE_PASSWORD="$(printf '%s' "$RAW_PASSWORD" | tr -d '[:space:]')"
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon

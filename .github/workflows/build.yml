@@ -10,6 +10,11 @@ permissions:
   pages: write
   id-token: write
 
+# one build at a time, so two quick uploads never collide
+concurrency:
+  group: build-main
+  cancel-in-progress: false
+
 jobs:
   apk:
     runs-on: ubuntu-latest

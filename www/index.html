@@ -9,6 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<style>
+.review{display:none;background:#fff;border:2px solid var(--orange);border-radius:var(--radius);padding:18px;margin-top:16px;text-align:center;box-shadow:0 8px 24px rgba(232,131,58,.18)}
+.review.show{display:block}
+.review .stars{color:#f5b301;font-size:28px;letter-spacing:4px;margin-bottom:6px}
+.review p{color:var(--muted);font-size:14px;margin:6px 0 14px}
+.review a.btn{text-decoration:none;box-sizing:border-box}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -34,6 +41,14 @@
       <div class="cid" id="cid"></div>
     </div>
 
+    <div class="review" id="reviewBox">
+      <div class="stars" aria-hidden="true">★★★★★</div>
+      <b>شكراً لزيارتك! هل أعجبتك الغسلة؟</b>
+      <p>تقييمك على جوجل يساعدنا كثيراً — يأخذ 10 ثوانٍ فقط.</p>
+      <a class="btn primary" id="reviewBtn" href="#" target="_blank" rel="noopener">⭐ قيّمنا على جوجل</a>
+      <button class="btn ghost" id="reviewLater">لاحقاً</button>
+    </div>
+
     <div class="notice" id="permNotice">
       <b>فعّل التنبيهات 🔔</b><br>
       لنخبرك عندما تقترب من المغسلة ونذكّرك بالتخفيض. نحتاج إذن الإشعارات وإذن الموقع "السماح دائماً".
@@ -45,6 +60,7 @@
       <div class="row"><span>مجموع الغسلات</span><b id="total">0</b></div>
       <div class="row"><span>آخر غسلة</span><b id="last">—</b></div>
       <div class="row"><span>أوقات العمل</span><b id="hours">9:00 — 01:00</b></div>
+      <div class="row"><span>رأيك يهمنا</span><a id="reviewLink" href="#" target="_blank" rel="noopener" style="color:var(--orange);font-weight:700;text-decoration:none">⭐ قيّمنا على جوجل</a></div>
     </div>
 
     <div class="panel">

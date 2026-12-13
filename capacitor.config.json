@@ -1,0 +1,6 @@
+{
+  "appId": "com.ademfitt.autox",
+  "appName": "Adem Fitt Auto X",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

@@ -23,7 +23,9 @@ export const DEFAULT_SETTINGS = {
   minGapDays: 3,               // at most one "near" notification every 3 days
   nearTitle: "🚗 هل سيارتك نقية؟",
   nearBody: "أنت قريب من Adem Fitt Auto X — مرّ علينا نخليوها تلمع ✨",
-  phone: "+213552958820"
+  phone: "+213552958820",
+  // Google "write a review" link for Adem Fitt Auto X (place id from Google Maps)
+  reviewUrl: "https://search.google.com/local/writereview?placeid=ChIJHwdEFwDHeA0R0uKeW5_1UwM"
 };
 
 export const FB_VERSION = "10.14.1";

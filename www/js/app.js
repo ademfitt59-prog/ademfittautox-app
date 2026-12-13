@@ -62,6 +62,37 @@ function render(c) {
   if (c.phone && !$("phoneIn").value) $("phoneIn").value = c.phone;
 }
 
+// ---- Google review prompt: shown once after each new wash ----
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+function setReviewLinks() {
+  $("reviewBtn").href = settings.reviewUrl;
+  $("reviewLink").href = settings.reviewUrl;
+}
+function maybeAskReview(c) {
+  const wash = c?.lastWash?.toMillis ? String(c.lastWash.toMillis()) : null;
+  if (!wash) return;
+  if (lsGet("reviewDone") === "1") return;                 // already reviewed
+  if (lsGet("reviewSeenWash") === wash) return;            // already asked for this wash
+  if (Date.now() - Number(wash) > 3 * 24 * 3600 * 1000) return; // only right after a wash
+  $("reviewBox").classList.add("show");
+  $("reviewBox").dataset.wash = wash;
+}
+// In the Android app, open Google in the phone's browser / Maps app
+function openExternal(e) {
+  if (!Native) return;            // web: the normal target=_blank link works
+  e.preventDefault();
+  location.href = settings.reviewUrl;
+}
+$("reviewLink").addEventListener("click", openExternal);
+$("reviewBtn").addEventListener("click", (e) => {
+  lsSet("reviewDone", "1"); $("reviewBox").classList.remove("show");
+  openExternal(e);
+});
+$("reviewLater").addEventListener("click", () => {
+  lsSet("reviewSeenWash", $("reviewBox").dataset.wash || ""); $("reviewBox").classList.remove("show");
+});
+
 function detectChanges(c) {
   if (!prev) return;
   const need = settings.washesForReward || 6;
@@ -129,6 +160,7 @@ function drawQR(id) {
 onSnapshot(doc(db, "settings", "main"), (s) => {
   settings = { ...DEFAULT_SETTINGS, ...(s.exists() ? s.data() : {}) };
   $("callBtn").href = "tel:" + settings.phone;
+  setReviewLinks();
   if (prev) { render(prev); pushNativeConfig(prev); }
 }, (e) => console.warn("settings", e));
 
@@ -151,6 +183,8 @@ onAuthStateChanged(auth, async (user) => {
     const c = s.data();
     detectChanges(c);
     render(c);
+    setReviewLinks();
+    maybeAskReview(c);
     pushNativeConfig(c);
     prev = c;
     $("loading").classList.add("hidden");

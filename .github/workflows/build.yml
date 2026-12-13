@@ -1,0 +1,87 @@
+name: Build APK + publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # First upload: the project arrives as bundle.tar.gz -> unpack it into the repo
+      - name: Unpack uploaded bundle (if any)
+        run: |
+          if [ -f bundle.tar.gz ]; then
+            tar xzf bundle.tar.gz
+            git rm -q bundle.tar.gz
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add -A
+            git commit -m "Unpack project files"
+            git push
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install & sync web into Android
+        run: |
+          npm ci
+          npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Restore signing key
+        run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > android/app/ademfitt-release.jks
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../AdemFittAutoX.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AdemFittAutoX-apk
+          path: AdemFittAutoX.apk
+
+      - name: Publish as "latest" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Adem Fitt Auto X
+          body: "Download AdemFittAutoX.apk and install it on an Android phone."
+          files: AdemFittAutoX.apk
+          make_latest: true
+
+  pages:
+    needs: apk
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deploy
+        uses: actions/deploy-pages@v4
